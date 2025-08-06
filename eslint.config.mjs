@@ -1,0 +1,27 @@
+import eslint from '@eslint/js';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
+import tseslint from 'typescript-eslint';
+
+export default tseslint.config(
+  eslint.configs.recommended,
+  tseslint.configs.recommended,
+  eslintConfigPrettier,
+  {
+    ignores: ['dist/**/*', 'node_modules', 'eslint.config.mjs', 'logs/**/*'],
+  },
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+        project: ['./tsconfig.json'],
+        allowDefaultProject: true,
+      },
+    },
+    rules: {
+      // "no-console": "error",
+      'dot-notation': 'error',
+      '@typescript-eslint/no-empty-object-type': 'off',
+    },
+  },
+);
