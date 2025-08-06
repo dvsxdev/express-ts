@@ -1,0 +1,68 @@
+---
+globs: "*.ts,*.tsx"
+description: TypeScript coding standards and patterns for Express application
+---
+
+# TypeScript Standards
+
+## Code Style & ESLint Rules
+
+Follow the configured ESLint rules in [eslint.config.mjs](mdc:eslint.config.mjs):
+
+- **No console.log** in production code (commented out but should be followed)
+- **Use dot notation** for object property access
+- **Strict TypeScript** configuration enabled
+- **Consistent casing** for file names
+
+## Import/Export Patterns
+
+### Barrel Exports
+Use index.ts files for clean module exports:
+
+```typescript
+// src/services/index.ts
+export * from './user.service';
+export * from './auth.service';
+```
+
+### Import Order
+1. Node modules
+2. Internal modules using @/ alias
+3. Relative imports
+
+```typescript
+import express from 'express';
+import { userService } from '@/services';
+import { validateRequest } from './middleware';
+```
+
+## Type Definitions
+
+### Custom Types
+Store in [src/types/](mdc:src/types/) directory
+
+### Zod Schema Types
+Generate TypeScript types from Zod schemas:
+
+```typescript
+export const createUserSchema = z.object({
+  name: z.string().min(1),
+  email: z.string().email(),
+});
+
+export type ICreateUserSchema = z.infer<typeof createUserSchema>;
+```
+
+## File Naming Conventions
+
+- **Controllers**: `*.controller.ts`
+- **Services**: `*.service.ts` 
+- **Repositories**: `*.repository.ts`
+- **Schemas**: `*.schema.ts`
+- **Middleware**: `*.middleware.ts`
+- **Config**: `*.config.ts`
+- **Utils**: `*.util.ts`
+
+## Error Handling
+
+Always use proper TypeScript error types and handle async operations with try-catch or async handlers.

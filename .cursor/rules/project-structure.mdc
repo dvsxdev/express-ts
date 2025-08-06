@@ -1,0 +1,46 @@
+---
+alwaysApply: true
+description: Express TypeScript project architecture and structure guide
+---
+
+# Express TypeScript Project Structure
+
+This is a well-structured Express.js application built with TypeScript following a layered architecture pattern.
+
+## Core Architecture
+
+- **Entry Point**: [src/server.ts](mdc:src/server.ts) - Application bootstrap
+- **App Configuration**: [src/app.ts](mdc:src/app.ts) - Express app setup and middleware configuration
+- **Main Config**: [src/config/index.ts](mdc:src/config/index.ts) - Centralized configuration exports
+
+## Directory Structure
+
+```
+src/
+├── config/          # Configuration modules (CORS, CSRF, environment, logging, Prisma)
+├── controllers/     # Request handlers and business logic coordination
+├── middleware/      # Express middleware (CSRF, error handling, validation)
+├── repositories/    # Data access layer (Prisma interactions)
+├── routes/          # API route definitions
+├── schema/          # Zod validation schemas
+├── services/        # Business logic layer
+├── types/           # TypeScript type definitions
+└── utils/           # Utility functions and helpers
+```
+
+## Key Technologies
+
+- **Framework**: Express.js with TypeScript
+- **Database**: Prisma ORM
+- **Validation**: Zod schemas
+- **Security**: Helmet, CORS, CSRF protection
+- **Logging**: Winston + Morgan
+- **Code Quality**: ESLint, Prettier, Husky
+
+## Import Aliases
+
+Use `@/` alias for clean imports from src directory:
+```typescript
+import { userService } from '@/services';
+import { corsConfig } from '@/config';
+```

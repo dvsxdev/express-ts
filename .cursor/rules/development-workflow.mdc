@@ -1,0 +1,89 @@
+---
+description: Development workflow and tooling guidelines
+---
+
+# Development Workflow
+
+## Project Scripts
+
+Available npm scripts from [package.json](mdc:package.json):
+
+```bash
+npm run dev          # Start development server with nodemon
+npm run build        # Build TypeScript to dist/
+npm run start        # Start production server
+npm run lint:check   # Check ESLint rules
+npm run lint:fix     # Fix ESLint issues
+npm run format:fix   # Format code with Prettier
+```
+
+## Development Server
+
+Development configuration in [nodemon.json](mdc:nodemon.json) with:
+- TypeScript compilation
+- Auto-restart on file changes
+- Path mapping support
+
+## Code Quality Tools
+
+### ESLint Configuration
+- Located in [eslint.config.mjs](mdc:eslint.config.mjs)
+- TypeScript ESLint integration
+- Prettier compatibility
+- Custom rules for Express patterns
+
+### Prettier Integration
+- Auto-formatting on save
+- Consistent code style
+- Integrated with ESLint
+
+### Husky Git Hooks
+Pre-commit hooks run:
+- ESLint checking
+- Prettier formatting
+- Configured in [package.json](mdc:package.json) lint-staged
+
+## Build Process
+
+TypeScript compilation with:
+- **tsc**: TypeScript compiler
+- **tsc-alias**: Path alias resolution
+- Output to `dist/` directory
+
+## Database Workflow
+
+Prisma commands:
+```bash
+npx prisma generate    # Generate Prisma client (runs on postinstall)
+npx prisma migrate     # Run database migrations
+npx prisma studio      # Open Prisma Studio
+npx prisma db push     # Push schema changes to database
+```
+
+## Environment Setup
+
+1. **Copy environment variables**
+2. **Install dependencies**: `npm install`
+3. **Setup database**: Configure DATABASE_URL
+4. **Generate Prisma client**: `npx prisma generate`
+5. **Start development**: `npm run dev`
+
+## File Organization Best Practices
+
+- **Group related functionality** in directories
+- **Use barrel exports** (index.ts files)
+- **Follow naming conventions** (*.controller.ts, *.service.ts, etc.)
+- **Keep files focused** on single responsibility
+
+## Testing Guidelines
+
+- Place tests alongside source files or in `__tests__` directories
+- Use descriptive test names
+- Test controllers, services, and repositories separately
+- Mock external dependencies
+
+## Debugging
+
+- Use VS Code debugging with source maps
+- Configure breakpoints in TypeScript files
+- Use logging for production debugging

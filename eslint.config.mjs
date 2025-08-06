@@ -7,7 +7,7 @@ export default tseslint.config(
   tseslint.configs.recommended,
   eslintConfigPrettier,
   {
-    ignores: ['dist/**/*', 'node_modules', 'eslint.config.mjs', 'logs/**/*'],
+    ignores: ['dist/**/*', 'node_modules', 'eslint.config.mjs', 'logs/**/*', '.config/**/*'],
   },
   {
     languageOptions: {

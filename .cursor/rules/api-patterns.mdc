@@ -1,0 +1,96 @@
+---
+globs: "src/controllers/**,src/services/**,src/repositories/**"
+description: API development patterns for layered architecture
+---
+
+# API Development Patterns
+
+## Layered Architecture
+
+Follow the **Controller → Service → Repository** pattern:
+
+### Controllers ([src/controllers/](mdc:src/controllers/))
+Handle HTTP requests and responses only:
+
+```typescript
+import { userService } from '@/services';
+import { Request, Response } from 'express';
+
+export const createUser = async (req: Request, res: Response) => {
+  const user = await userService.createUser(req.body);
+  res.json({
+    success: true,
+    message: 'User created successfully',
+    code: 'USER_CREATED',
+    data: user,
+  });
+};
+```
+
+**Controller Responsibilities:**
+- Parse request data
+- Call appropriate service methods
+- Format and send responses
+- Handle HTTP-specific logic
+
+### Services ([src/services/](mdc:src/services/))
+Contain business logic:
+
+```typescript
+import { userRepository } from '@/repositories';
+import { Prisma } from '@prisma/client';
+
+export const createUser = async (user: Prisma.UserCreateInput) => {
+  // Business logic here (validation, transformation, etc.)
+  return await userRepository.createUser(user);
+};
+```
+
+**Service Responsibilities:**
+- Business rule validation
+- Data transformation
+- Orchestrate multiple repository calls
+- Handle business logic errors
+
+### Repositories ([src/repositories/](mdc:src/repositories/))
+Handle data access only:
+
+```typescript
+import { prisma } from '@/config';
+import { Prisma } from '@prisma/client';
+
+export const createUser = async (user: Prisma.UserCreateInput) => {
+  return await prisma.user.create({ data: user });
+};
+```
+
+**Repository Responsibilities:**
+- Database operations
+- Query optimization
+- Data mapping
+
+## Response Format
+
+Use consistent API response structure:
+
+```typescript
+// Success Response
+{
+  success: true,
+  message: "Operation completed successfully",
+  code: "OPERATION_SUCCESS",
+  data: { /* response data */ }
+}
+
+// Error Response
+{
+  success: false,
+  message: "Error description",
+  code: "ERROR_CODE",
+  error: { /* error details */ }
+}
+```
+
+## Async/Await Pattern
+
+Always use async/await with proper error handling through middleware.

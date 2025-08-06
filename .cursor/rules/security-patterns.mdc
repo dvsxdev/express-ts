@@ -1,0 +1,97 @@
+---
+globs: "src/config/**,src/middleware/**"
+description: Security patterns and middleware configuration
+---
+
+# Security Patterns
+
+## Security Middleware Stack
+
+Configure security middleware in [src/app.ts](mdc:src/app.ts) in this order:
+
+```typescript
+app.use(cors({
+  origin: corsConfig.origin,
+  credentials: corsConfig.credentials,
+}));
+
+app.use(helmet());                    // Security headers
+app.use(express.json());              // Body parsing
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan('dev'));               // Request logging
+
+app.use('/api', routes);              // Routes with CSRF protection
+```
+
+## CORS Configuration
+
+Configure CORS in [src/config/cors.config.ts](mdc:src/config/cors.config.ts):
+
+- **Set specific origins** instead of wildcard in production
+- **Enable credentials** only when needed
+- **Restrict methods** to what's actually used
+
+## CSRF Protection
+
+CSRF middleware is applied to all API routes in [src/routes/index.ts](mdc:src/routes/index.ts):
+
+```typescript
+routes.use(csrf);  // Applied to all routes
+```
+
+Configure CSRF settings in [src/config/csrf.config.ts](mdc:src/config/csrf.config.ts).
+
+## Helmet Security Headers
+
+Use Helmet with default settings or customize as needed:
+
+```typescript
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      // Add other CSP directives as needed
+    }
+  }
+}));
+```
+
+## Input Validation & Sanitization
+
+- **Always validate** request data with Zod schemas
+- **Sanitize inputs** before database operations
+- **Use parameterized queries** (Prisma handles this automatically)
+
+## Password Security
+
+Use secure hashing from [src/utils/hash.util.ts](mdc:src/utils/hash.util.ts):
+
+```typescript
+import { hashPassword, verifyPassword } from '@/utils';
+
+const hashedPassword = await hashPassword(plainPassword);
+const isValid = await verifyPassword(plainPassword, hashedPassword);
+```
+
+## Environment Variables
+
+Store sensitive configuration in environment variables:
+
+```typescript
+// In .env file
+DATABASE_URL="postgresql://..."
+JWT_SECRET="your-secret-key"
+CORS_ORIGIN="http://localhost:3000"
+
+// Access in config files
+const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:3000';
+```
+
+## Security Best Practices
+
+- **Never log sensitive data** (passwords, tokens, etc.)
+- **Use HTTPS** in production
+- **Validate file uploads** if implemented
+- **Rate limit API endpoints**
+- **Keep dependencies updated**
+- **Use security linting rules**

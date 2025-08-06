@@ -1,0 +1,117 @@
+---
+globs: "src/repositories/**,src/config/prisma.config.ts"
+description: Prisma database interaction patterns and best practices
+---
+
+# Database & Prisma Patterns
+
+## Prisma Configuration
+
+Database connection is configured in [src/config/prisma.config.ts](mdc:src/config/prisma.config.ts).
+
+## Repository Pattern
+
+All database operations should go through repository layer in [src/repositories/](mdc:src/repositories/):
+
+```typescript
+import { prisma } from '@/config';
+import { Prisma } from '@prisma/client';
+
+export const createUser = async (user: Prisma.UserCreateInput) => {
+  return await prisma.user.create({ data: user });
+};
+
+export const findUserById = async (id: string) => {
+  return await prisma.user.findUnique({ where: { id } });
+};
+```
+
+## Repository Responsibilities
+
+- **Raw database queries** using Prisma
+- **Query optimization** and include statements
+- **Transaction handling** when needed
+- **Data mapping** between database and application models
+
+## Prisma Best Practices
+
+### Type Safety
+Use Prisma generated types:
+
+```typescript
+import { User, Prisma } from '@prisma/client';
+
+// For create operations
+const createUser = async (data: Prisma.UserCreateInput): Promise<User> => {
+  return await prisma.user.create({ data });
+};
+
+// For update operations  
+const updateUser = async (id: string, data: Prisma.UserUpdateInput): Promise<User> => {
+  return await prisma.user.update({ where: { id }, data });
+};
+```
+
+### Query Optimization
+Use `select` and `include` for performance:
+
+```typescript
+const findUserWithPosts = async (id: string) => {
+  return await prisma.user.findUnique({
+    where: { id },
+    include: {
+      posts: {
+        select: {
+          id: true,
+          title: true,
+          createdAt: true
+        }
+      }
+    }
+  });
+};
+```
+
+### Error Handling
+Handle Prisma-specific errors:
+
+```typescript
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+
+try {
+  await prisma.user.create({ data });
+} catch (error) {
+  if (error instanceof PrismaClientKnownRequestError) {
+    if (error.code === 'P2002') {
+      throw new Error('User already exists');
+    }
+  }
+  throw error;
+}
+```
+
+## Transactions
+
+Use Prisma transactions for multiple operations:
+
+```typescript
+const transferData = async (fromId: string, toId: string, amount: number) => {
+  return await prisma.$transaction(async (tx) => {
+    await tx.account.update({
+      where: { id: fromId },
+      data: { balance: { decrement: amount } }
+    });
+    
+    await tx.account.update({
+      where: { id: toId },
+      data: { balance: { increment: amount } }
+    });
+  });
+};
+```
+
+## Repository Organization
+
+- **One repository per entity**
+- **Export all repositories** through [src/repositories/index.ts](mdc:src/repositories/index.ts)
+- **Keep database logic isolated** from business logic

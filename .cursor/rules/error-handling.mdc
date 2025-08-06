@@ -1,0 +1,59 @@
+---
+globs: "src/middleware/**,src/utils/**"
+description: Error handling patterns and middleware usage
+---
+
+# Error Handling Patterns
+
+## Middleware Stack
+
+Error handling middleware should be configured in this order in [src/app.ts](mdc:src/app.ts):
+
+1. **Route handlers**
+2. **404 handler** (`notFound` middleware)
+3. **Error handler** (`handler` middleware)
+
+```typescript
+app.use('/api', routes);
+app.use(notFound);     // 404 handler
+app.use(handler);      // Error handler
+```
+
+## Error Handler Middleware
+
+Use centralized error handling from [src/middleware/error-handler.middleware.ts](mdc:src/middleware/error-handler.middleware.ts).
+
+## Error Response Format
+
+Consistent error response structure:
+
+```typescript
+{
+  success: false,
+  message: "Error description",
+  code: "ERROR_CODE",
+  errors: {}
+}
+```
+
+## Security Middleware
+
+Always use security middleware in this order:
+
+1. **CORS** configuration
+2. **Helmet** for security headers
+3. **CSRF** protection
+4. **Request parsing** (json, urlencoded)
+5. **Logging** (Morgan)
+
+## Error Mapping
+
+Use error mapping configuration from [src/config/error-mapping.config.ts](mdc:src/config/error-mapping.config.ts) to standardize error responses.
+
+## Best Practices
+
+- **Never expose internal errors** to clients in production
+- **Log all errors** with appropriate detail level
+- **Use specific error codes** for client handling
+- **Validate early** at route level with middleware
+- **Handle async errors** properly with wrappers

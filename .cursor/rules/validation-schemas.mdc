@@ -1,0 +1,71 @@
+---
+globs: "src/schema/**,src/middleware/validate.middleware.ts"
+description: Zod validation patterns and schema definitions
+---
+
+# Validation & Schema Patterns
+
+## Zod Schema Structure
+
+Create validation schemas in [src/schema/](mdc:src/schema/) directory:
+
+```typescript
+import { z } from 'zod';
+
+export const createUserSchema = z.object({
+  name: z.string().min(1, { message: 'Name is required' }),
+  email: z.string().email({ message: 'Invalid email address' }),
+  password: z.string().min(8, { message: 'Password must be at least 8 characters long' }),
+});
+
+export type ICreateUserSchema = z.infer<typeof createUserSchema>;
+```
+
+## Schema Naming Conventions
+
+- **Create Operations**: `create{Entity}Schema`
+- **Update Operations**: `update{Entity}Schema`  
+- **Query Parameters**: `{entity}QuerySchema`
+- **Path Parameters**: `{entity}ParamsSchema`
+
+## Type Generation
+
+Always generate TypeScript types from schemas:
+
+```typescript
+export type ICreateUserSchema = z.infer<typeof createUserSchema>;
+export type IUpdateUserSchema = z.infer<typeof updateUserSchema>;
+```
+
+## Validation Middleware
+
+Use validation middleware from [src/middleware/validate.middleware.ts](mdc:src/middleware/validate.middleware.ts):
+
+```typescript
+import { validateRequest } from '@/middleware';
+import { createUserSchema } from '@/schema';
+
+router.post('/users', validateRequest(createUserSchema), createUser);
+```
+
+## Schema Organization
+
+- **One schema per file** for complex entities
+- **Group related schemas** in single file for simple entities
+- **Export all schemas** through [src/schema/index.ts](mdc:src/schema/index.ts)
+
+## Validation Best Practices
+
+- Provide **clear error messages**
+- Use **appropriate Zod validators** (email, url, uuid, etc.)
+- Define **minimum/maximum constraints**
+- Handle **optional vs required** fields properly
+- Use **transform** for data sanitization when needed
+
+```typescript
+export const userQuerySchema = z.object({
+  page: z.string().transform(val => parseInt(val)).pipe(z.number().min(1)),
+  limit: z.string().transform(val => parseInt(val)).pipe(z.number().min(1).max(100)),
+  search: z.string().optional(),
+});
+```
